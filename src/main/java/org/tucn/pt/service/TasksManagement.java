@@ -69,8 +69,6 @@ public class TasksManagement {
         for (Employee employee : map.keySet()) {
             if (employee.getIdEmployee() == idEmployee) {
                 for (Task task : map.get(employee)) {
-
-                    // check if it's the complex task itself
                     if (task.getIdTask() == idTask) {
                         toggleStatus(task);
                         if (task instanceof ComplexTask) {
@@ -82,7 +80,7 @@ public class TasksManagement {
                         return;
                     }
 
-                    // check if it's a subtask inside a complex task
+
                     if (task instanceof ComplexTask) {
                         for (Task subtask : ((ComplexTask) task).getSubtasks()) {
                             if (subtask.getIdTask() == idTask) {
