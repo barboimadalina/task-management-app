@@ -25,10 +25,18 @@ public class TasksManagement {
         if (!map.containsKey(employee)) {
             map.put(employee, new ArrayList<>());
             saveData();
+        } else {
+            System.err.println("Employee with id " + employee.getIdEmployee() + " already exists.");
         }
     }
 
     public void addTask(Task task) {
+        for (Task existingTask : allTasks) {
+            if (existingTask.getIdTask() == task.getIdTask()) {
+                System.err.println("Task with id " + task.getIdTask() + " already exists.");
+                return;
+            }
+        }
         allTasks.add(task);
         saveData();
     }

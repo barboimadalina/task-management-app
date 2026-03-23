@@ -192,6 +192,12 @@ public class MainFrame extends JFrame {
                 JOptionPane.showMessageDialog(this, "Please enter a name.");
                 return;
             }
+            for (Employee existing : tasksManagement.getMap().keySet()) {
+                if (existing.getIdEmployee() == id) {
+                    JOptionPane.showMessageDialog(this, "Employee with ID " + id + " already exists.");
+                    return;
+                }
+            }
             tasksManagement.addEmployee(new Employee(id, name));
             JOptionPane.showMessageDialog(this, "Employee added successfully!");
             employeeIdField.setText("");
@@ -204,6 +210,12 @@ public class MainFrame extends JFrame {
     private void addTask() {
         try {
             int id = Integer.parseInt(taskIdField.getText().trim());
+            for (Task existing : tasksManagement.getAllTasks()) {
+                if (existing.getIdTask() == id) {
+                    JOptionPane.showMessageDialog(this, "Task with ID " + id + " already exists.");
+                    return;
+                }
+            }
             String type = (String) taskTypeCombo.getSelectedItem();
             Task task;
             if ("SimpleTask".equals(type)) {
