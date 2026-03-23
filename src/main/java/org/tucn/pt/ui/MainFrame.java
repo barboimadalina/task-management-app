@@ -228,6 +228,10 @@ public class MainFrame extends JFrame {
             if ("SimpleTask".equals(type)) {
                 int start = Integer.parseInt(startHourField.getText().trim());
                 int end = Integer.parseInt(endHourField.getText().trim());
+                if (start < 0 || start > 23 || end < 1 || end > 24) {
+                    JOptionPane.showMessageDialog(this, "Hours must be between 0 and 24.");
+                    return;
+                }
                 if (start >= end) {
                     JOptionPane.showMessageDialog(this, "Start hour must be less than end hour.");
                     return;
