@@ -10,6 +10,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 import java.util.Map;
+
 public class MainFrame extends JFrame {
     private static final long serialVersionUID = 1L;
     private TasksManagement tasksManagement;
@@ -28,12 +29,14 @@ public class MainFrame extends JFrame {
     private JComboBox<Task> complexTaskCombo = new JComboBox<>();
     private JList<Task> availableSimpleTasksList = new JList<>();
     private JTextArea statisticsArea = new JTextArea(10, 40);
+
     public MainFrame(TasksManagement tasksManagement, Utility utility) {
         super("Task Management");
         this.tasksManagement = tasksManagement;
         this.utility = utility;
         prepareGUI();
     }
+
     private void prepareGUI() {
         this.setSize(750, 600);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -52,6 +55,7 @@ public class MainFrame extends JFrame {
         this.add(tabbedPane);
         this.setVisible(true);
     }
+
     private JPanel prepareAddViewPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -101,6 +105,7 @@ public class MainFrame extends JFrame {
         panel.add(refreshButton, c);
         return panel;
     }
+
     private JPanel prepareBuildComplexPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -110,7 +115,7 @@ public class MainFrame extends JFrame {
         c.gridx = 1;
         panel.add(complexTaskCombo, c);
         c.gridx = 0; c.gridy = 1;
-        panel.add(new JLabel("Available Simple Tasks:"), c);
+        panel.add(new JLabel("Available Tasks:"), c);
         availableSimpleTasksList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         JScrollPane listScrollPane = new JScrollPane(availableSimpleTasksList);
         listScrollPane.setPreferredSize(new Dimension(300, 150));
@@ -126,6 +131,7 @@ public class MainFrame extends JFrame {
         panel.add(addSubtasksButton, c);
         return panel;
     }
+
     private JPanel prepareAssignPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -144,6 +150,7 @@ public class MainFrame extends JFrame {
         panel.add(assignButton, c);
         return panel;
     }
+
     private JPanel prepareModifyPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -163,6 +170,7 @@ public class MainFrame extends JFrame {
         modifyEmployeeCombo.addActionListener(e -> loadEmployeeTasks());
         return panel;
     }
+
     private JPanel prepareStatisticsPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -184,6 +192,7 @@ public class MainFrame extends JFrame {
         panel.add(new JScrollPane(statisticsArea), c);
         return panel;
     }
+
     private void addEmployee() {
         try {
             int id = Integer.parseInt(employeeIdField.getText().trim());
@@ -207,6 +216,7 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "ID must be a number.");
         }
     }
+
     private void addTask() {
         try {
             int id = Integer.parseInt(taskIdField.getText().trim());
@@ -243,19 +253,29 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "ID, Start Hour and End Hour must be numbers.");
         }
     }
+
     private void refreshBuildComplexDropdowns() {
         complexTaskCombo.removeAllItems();
-        DefaultListModel<Task> listModel = new DefaultListModel<>();
         for (Task task : tasksManagement.getAllTasks()) {
             if (task instanceof ComplexTask) {
                 complexTaskCombo.addItem(task);
             }
-            if (task instanceof SimpleTask) {
+        }
+        updateAvailableTasksList();
+        complexTaskCombo.addActionListener(e -> updateAvailableTasksList());
+    }
+
+    private void updateAvailableTasksList() {
+        Task selected = (Task) complexTaskCombo.getSelectedItem();
+        DefaultListModel<Task> listModel = new DefaultListModel<>();
+        for (Task task : tasksManagement.getAllTasks()) {
+            if (selected == null || task.getIdTask() != selected.getIdTask()) {
                 listModel.addElement(task);
             }
         }
         availableSimpleTasksList.setModel(listModel);
     }
+
     private void addSubtasksToComplex() {
         ComplexTask complexTask = (ComplexTask) complexTaskCombo.getSelectedItem();
         List<Task> selectedTasks = availableSimpleTasksList.getSelectedValuesList();
@@ -264,7 +284,7 @@ public class MainFrame extends JFrame {
             return;
         }
         if (selectedTasks.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please select at least one Simple Task.");
+            JOptionPane.showMessageDialog(this, "Please select at least one task.");
             return;
         }
         for (Task subtask : selectedTasks) {
@@ -274,6 +294,7 @@ public class MainFrame extends JFrame {
         JOptionPane.showMessageDialog(this, selectedTasks.size() + " subtask(s) added to " + complexTask);
         refreshTable();
     }
+
     private void refreshTable() {
         tableModel.setRowCount(0);
         for (Map.Entry<Employee, List<Task>> entry : tasksManagement.getMap().entrySet()) {
@@ -303,6 +324,7 @@ public class MainFrame extends JFrame {
             }
         }
     }
+
     private void refreshAssignDropdowns() {
         assignEmployeeCombo.removeAllItems();
         assignTaskCombo.removeAllItems();
@@ -313,6 +335,7 @@ public class MainFrame extends JFrame {
             assignTaskCombo.addItem(task);
         }
     }
+
     private void refreshModifyDropdowns() {
         modifyEmployeeCombo.removeAllItems();
         modifyTaskCombo.removeAllItems();
@@ -320,6 +343,7 @@ public class MainFrame extends JFrame {
             modifyEmployeeCombo.addItem(employee);
         }
     }
+
     private void loadEmployeeTasks() {
         modifyTaskCombo.removeAllItems();
         Employee employee = (Employee) modifyEmployeeCombo.getSelectedItem();
@@ -334,6 +358,7 @@ public class MainFrame extends JFrame {
             }
         }
     }
+
     private void assignTask() {
         Employee employee = (Employee) assignEmployeeCombo.getSelectedItem();
         Task task = (Task) assignTaskCombo.getSelectedItem();
@@ -352,6 +377,7 @@ public class MainFrame extends JFrame {
         JOptionPane.showMessageDialog(this, "Task assigned successfully!");
         refreshTable();
     }
+
     private void toggleTaskStatus() {
         Employee employee = (Employee) modifyEmployeeCombo.getSelectedItem();
         Task task = (Task) modifyTaskCombo.getSelectedItem();
@@ -366,6 +392,7 @@ public class MainFrame extends JFrame {
         refreshTable();
         loadEmployeeTasks();
     }
+
     private void showFilteredEmployees() {
         List<String> names = utility.filterEmployees();
         if (names.isEmpty()) {
@@ -378,6 +405,7 @@ public class MainFrame extends JFrame {
         }
         statisticsArea.setText(sb.toString());
     }
+
     private void showStatistics() {
         Map<String, Map<String, Integer>> stats = utility.computeEmployeeTasks();
         StringBuilder sb = new StringBuilder("Task statistics per employee:\n\n");
@@ -388,6 +416,7 @@ public class MainFrame extends JFrame {
         }
         statisticsArea.setText(sb.toString());
     }
+
     private void showWorkDurations() {
         StringBuilder sb = new StringBuilder("Work duration per employee (completed tasks only):\n\n");
         for (Employee employee : tasksManagement.getMap().keySet()) {

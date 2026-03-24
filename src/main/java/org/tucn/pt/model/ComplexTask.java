@@ -17,6 +17,7 @@ public class ComplexTask extends Task {
         subtasks.add(task);
     }
 
+
     public List<Task> getSubtasks()
         {
         return subtasks;
@@ -33,7 +34,7 @@ public class ComplexTask extends Task {
         }
     @Override
     public String toString() {
-        return "ComplexTask " + getIdTask() + " [" + getStatusTask() + "]"
+        return "ComplexTask  " + getIdTask() + " [" + getStatusTask() + "]"
                 + " subtasks=" + subtasks.size()
                 + " duration=" + estimateDuration() + "h";
     }
